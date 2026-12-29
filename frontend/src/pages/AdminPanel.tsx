@@ -244,7 +244,7 @@ const AdminPanel: React.FC = () => {
               <Route path="debtors" element={<DebtorsPage />} />
               <Route path="due" element={<DueLoansPage />} />
               <Route path="users" element={<UsersPage />} />
-              <Route path="" element={<Navigate to="dashboard" replace />} />
+              <Route path="" element={<Navigate to="clients" replace />} />
             </Routes>
           </Box>
         </Box>

@@ -22,8 +22,8 @@ const LoginPage: React.FC = () => {
     if (token && userStr) {
       try {
         const user = JSON.parse(userStr);
-        if (user.rol === 'admin') navigate('/admin/dashboard');
-        else if (user.rol === 'cobrador') navigate('/cobrador/dashboard');
+        if (user.rol === 'admin') navigate('/admin/clients');
+        else if (user.rol === 'cobrador') navigate('/cobrador/collection');
       } catch (e) {
         localStorage.clear();
       }
@@ -55,9 +55,9 @@ const LoginPage: React.FC = () => {
 
       // Redirección corregida según el rol retornado ('rol')
       if (rol === 'admin') {
-        navigate('/admin/dashboard');
+        navigate('/admin/clients');
       } else if (rol === 'cobrador') {
-        navigate('/cobrador/dashboard');
+        navigate('/cobrador/collection');
       } else {
         setError('Rol de usuario no reconocido.');
         localStorage.clear();

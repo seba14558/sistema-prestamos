@@ -650,13 +650,13 @@ const PaymentsPage: React.FC = () => {
               </Box>
 
                 <TableContainer sx={{ overflowX: 'auto' }}>
-                  <Table sx={{ minWidth: 650 }}>
+                  <Table sx={{ minWidth: { xs: 600, sm: 650 } }}>
                     <TableHead sx={{ bgcolor: 'rgba(99, 102, 241, 0.05)' }}>
                     <TableRow>
-                        <TableCell sx={{ fontWeight: 'bold', color: '#475569', letterSpacing: '0.3px' }}>Cobro ID</TableCell>
+                        <TableCell sx={{ fontWeight: 'bold', color: '#475569', letterSpacing: '0.3px', display: { xs: 'none', sm: 'table-cell' } }}>Cobro ID</TableCell>
                         <TableCell sx={{ fontWeight: 'bold', color: '#475569', letterSpacing: '0.3px' }}>Cliente</TableCell>
-                        <TableCell sx={{ fontWeight: 'bold', color: '#475569', letterSpacing: '0.3px' }}>Cobrador</TableCell>
-                        <TableCell sx={{ fontWeight: 'bold', color: '#475569', letterSpacing: '0.3px' }}>ID Préstamo</TableCell>
+                        <TableCell sx={{ fontWeight: 'bold', color: '#475569', letterSpacing: '0.3px', display: { xs: 'none', md: 'table-cell' } }}>Cobrador</TableCell>
+                        <TableCell sx={{ fontWeight: 'bold', color: '#475569', letterSpacing: '0.3px', display: { xs: 'none', sm: 'table-cell' } }}>ID Préstamo</TableCell>
                         <TableCell sx={{ fontWeight: 'bold', color: '#475569', letterSpacing: '0.3px', minWidth: { xs: 140, sm: 120 } }}>Monto Cobrado</TableCell>
                         <TableCell sx={{ fontWeight: 'bold', color: '#475569', letterSpacing: '0.3px' }}>Fecha de Cobro</TableCell>
                         <TableCell sx={{ fontWeight: 'bold', color: '#475569', letterSpacing: '0.3px' }} align="center">Acciones</TableCell>
@@ -665,7 +665,7 @@ const PaymentsPage: React.FC = () => {
                   <TableBody>
                     {paginatedPayments.length === 0 ? (
                       <TableRow>
-                          <TableCell colSpan={7} align="center" sx={{ py: 6, color: 'text.secondary' }}>
+                          <TableCell colSpan={{ xs: 4, sm: 7 }} align="center" sx={{ py: 6, color: 'text.secondary' }}>
                           No hay cobros que coincidan con los filtros actuales.
                         </TableCell>
                       </TableRow>
@@ -678,16 +678,16 @@ const PaymentsPage: React.FC = () => {
                           },
                           borderBottom: '1px solid rgba(99, 102, 241, 0.1)'
                         }}>
-                          <TableCell sx={{ fontWeight: 600, color: '#10b981', letterSpacing: '0.3px' }}>{p.id}</TableCell>
+                          <TableCell sx={{ fontWeight: 600, color: '#10b981', letterSpacing: '0.3px', display: { xs: 'none', sm: 'table-cell' } }}>{p.id}</TableCell>
                           <TableCell sx={{ fontWeight: 500, color: '#1e293b', letterSpacing: '0.3px' }}>
                             {p.cliente_nombre && p.cliente_apellido
                               ? `${p.cliente_nombre} ${p.cliente_apellido}`
                               : 'Cliente'}
                           </TableCell>
-                          <TableCell sx={{ color: '#64748b', letterSpacing: '0.3px' }}>
+                          <TableCell sx={{ color: '#64748b', letterSpacing: '0.3px', display: { xs: 'none', md: 'table-cell' } }}>
                             {p.cobrador_usuario || 'Cobrador'}
                           </TableCell>
-                          <TableCell sx={{ color: '#64748b', letterSpacing: '0.3px' }}>N º {p.prestamo_id}</TableCell>
+                          <TableCell sx={{ color: '#64748b', letterSpacing: '0.3px', display: { xs: 'none', sm: 'table-cell' } }}>N º {p.prestamo_id}</TableCell>
                           <TableCell sx={{ fontWeight: 'bold', color: '#10b981', letterSpacing: '0.3px' }}>
                             +$ {new Intl.NumberFormat('es-AR', { useGrouping: true, maximumFractionDigits: 0 }).format(Number(p.monto))}
                           </TableCell>
@@ -744,6 +744,9 @@ const PaymentsPage: React.FC = () => {
                   borderTop: '1px solid rgba(99, 102, 241, 0.1)',
                   '.MuiTablePagination-toolbar': {
                     px: 2
+                  },
+                  '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows': {
+                    fontSize: { xs: '0.75rem', sm: '0.875rem' }
                   }
                 }}
               />

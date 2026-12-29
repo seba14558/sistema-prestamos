@@ -223,7 +223,7 @@ const CollectorPanel: React.FC = () => {
             <Route path="collection" element={<CollectionPage />} />
             <Route path="debtors" element={<DebtorsPage />} />
             <Route path="due" element={<DueLoansPage />} />
-            <Route path="" element={<Navigate to="dashboard" replace />} />
+            <Route path="" element={<Navigate to="collection" replace />} />
           </Routes>
         </Box>
       </Box>

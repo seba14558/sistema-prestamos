@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Box, Button, TextField, Typography, Table, TableBody, 
-  TableCell, TableContainer, TableHead, TableRow, 
+import {
+  Box, Button, TextField, Typography, Table, TableBody,
+  TableCell, TableContainer, TableHead, TableRow,
   InputAdornment, Alert, CircularProgress, Card, Grid, MenuItem,
-  Dialog, DialogTitle, DialogContent, DialogActions, IconButton
+  Dialog, DialogTitle, DialogContent, DialogActions, IconButton,
+  TablePagination
 } from '@mui/material';
 import { Search, Payment, AttachMoney, CalendarToday, Edit, Delete } from '@mui/icons-material';
 import api, { editarPago, eliminarPago } from '../../services/api';
@@ -45,6 +46,8 @@ const CollectionPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [isAdmin, setIsAdmin] = useState(false);
+  const [paymentsPage, setPaymentsPage] = useState(0);
+  const [paymentsRowsPerPage, setPaymentsRowsPerPage] = useState(5);
   
   // Estado del formulario
   const [prestamoId, setPrestamoId] = useState<number | ''>('');
@@ -227,6 +230,20 @@ const CollectionPage: React.FC = () => {
       }
     );
   };
+
+  const handlePaymentsPageChange = (_event: unknown, newPage: number) => {
+    setPaymentsPage(newPage);
+  };
+
+  const handlePaymentsRowsPerPageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setPaymentsRowsPerPage(parseInt(event.target.value, 10));
+    setPaymentsPage(0);
+  };
+
+  const paginatedPayments = payments.slice(
+    paymentsPage * paymentsRowsPerPage,
+    paymentsPage * paymentsRowsPerPage + paymentsRowsPerPage
+  );
 
   return (
     <Box sx={{ width: '100%' }}>
@@ -480,12 +497,12 @@ const CollectionPage: React.FC = () => {
               </Box>
 
               <TableContainer sx={{ overflowX: 'auto' }}>
-                <Table sx={{ minWidth: 650 }}>
+                <Table sx={{ minWidth: { xs: 500, sm: 650 } }}>
                   <TableHead sx={{ bgcolor: 'rgba(16, 185, 129, 0.05)' }}>
                     <TableRow>
-                      <TableCell sx={{ fontWeight: 'bold', color: '#475569', letterSpacing: '0.3px' }}>Cobro ID</TableCell>
+                      <TableCell sx={{ fontWeight: 'bold', color: '#475569', letterSpacing: '0.3px', display: { xs: 'none', sm: 'table-cell' } }}>Cobro ID</TableCell>
                       <TableCell sx={{ fontWeight: 'bold', color: '#475569', letterSpacing: '0.3px' }}>Cliente</TableCell>
-                      <TableCell sx={{ fontWeight: 'bold', color: '#475569', letterSpacing: '0.3px' }}>ID Préstamo</TableCell>
+                      <TableCell sx={{ fontWeight: 'bold', color: '#475569', letterSpacing: '0.3px', display: { xs: 'none', sm: 'table-cell' } }}>ID Préstamo</TableCell>
                       <TableCell sx={{ fontWeight: 'bold', color: '#475569', letterSpacing: '0.3px' }}>Monto Cobrado</TableCell>
                       <TableCell sx={{ fontWeight: 'bold', color: '#475569', letterSpacing: '0.3px' }}>Fecha de Cobro</TableCell>
                       {isAdmin && (
@@ -496,26 +513,26 @@ const CollectionPage: React.FC = () => {
                   <TableBody>
                     {payments.length === 0 ? (
                       <TableRow>
-                        <TableCell colSpan={isAdmin ? 6 : 5} align="center" sx={{ py: 6, color: 'text.secondary' }}>
+                        <TableCell colSpan={isAdmin ? { xs: 4, sm: 6 } : { xs: 4, sm: 5 }} align="center" sx={{ py: 6, color: 'text.secondary' }}>
                           Aún no has registrado ningún cobro hoy.
                         </TableCell>
                       </TableRow>
                     ) : (
-                      payments.map((p) => (
-                        <TableRow key={p.id} sx={{ 
-                          '&:hover': { 
+                      paginatedPayments.map((p) => (
+                        <TableRow key={p.id} sx={{
+                          '&:hover': {
                             bgcolor: 'rgba(16, 185, 129, 0.05)',
                             transition: 'background-color 0.2s'
-                          }, 
-                          borderBottom: '1px solid rgba(16, 185, 129, 0.1)' 
+                          },
+                          borderBottom: '1px solid rgba(16, 185, 129, 0.1)'
                         }}>
-                          <TableCell sx={{ fontWeight: 600, color: '#10b981', letterSpacing: '0.3px' }}>{p.id}</TableCell>
+                          <TableCell sx={{ fontWeight: 600, color: '#10b981', letterSpacing: '0.3px', display: { xs: 'none', sm: 'table-cell' } }}>{p.id}</TableCell>
                           <TableCell sx={{ fontWeight: 500, color: '#1e293b', letterSpacing: '0.3px' }}>
-                            {p.cliente_nombre && p.cliente_apellido 
-                              ? `${p.cliente_nombre} ${p.cliente_apellido}` 
+                            {p.cliente_nombre && p.cliente_apellido
+                              ? `${p.cliente_nombre} ${p.cliente_apellido}`
                               : 'Cliente'}
                           </TableCell>
-                          <TableCell sx={{ color: '#64748b', letterSpacing: '0.3px' }}>N º {p.prestamo_id}</TableCell>
+                          <TableCell sx={{ color: '#64748b', letterSpacing: '0.3px', display: { xs: 'none', sm: 'table-cell' } }}>N º {p.prestamo_id}</TableCell>
                           <TableCell sx={{ fontWeight: 'bold', color: '#10b981', letterSpacing: '0.3px' }}>
                             +$ {new Intl.NumberFormat('es-AR', { useGrouping: true, maximumFractionDigits: 0 }).format(Number(p.monto))}
                           </TableCell>
@@ -560,6 +577,23 @@ const CollectionPage: React.FC = () => {
                   </TableBody>
                 </Table>
               </TableContainer>
+              <TablePagination
+                rowsPerPageOptions={[5, 10, 25, 50]}
+                component="div"
+                count={payments.length}
+                rowsPerPage={paymentsRowsPerPage}
+                page={paymentsPage}
+                onPageChange={handlePaymentsPageChange}
+                onRowsPerPageChange={handlePaymentsRowsPerPageChange}
+                labelRowsPerPage="Filas por página:"
+                labelDisplayedRows={({ from, to, count }) => `${from}-${to} de ${count}`}
+                sx={{
+                  borderBottom: '1px solid rgba(16, 185, 129, 0.1)',
+                  '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows': {
+                    fontSize: { xs: '0.75rem', sm: '0.875rem' }
+                  }
+                }}
+              />
             </Card>
           </Grid>
         </Grid>
